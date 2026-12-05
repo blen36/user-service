@@ -23,7 +23,7 @@ public interface PaymentCardRepository
             Pageable pageable
     );
 
-    long countByUser_IdAndActiveTrue(Long userId);
+    long countByUser_Id(Long userId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "UPDATE payment_cards SET active = :active, updated_at = :now WHERE id = :id", nativeQuery = true)

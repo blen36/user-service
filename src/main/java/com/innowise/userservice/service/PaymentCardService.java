@@ -45,7 +45,7 @@ public class PaymentCardService {
     ) {
         User user = userRepository.lockById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User with id " + userId + " was not found"));
-        checkActiveCardLimit(userId);
+        checkCardLimit(userId);
 
         PaymentCard card = paymentCardMapper.toEntity(request);
 
@@ -100,16 +100,12 @@ public class PaymentCardService {
             Long id,
             boolean active
     ) {
-        User owner = userRepository.lockOwnerOfCard(id)
+        userRepository.lockOwnerOfCard(id)
                 .orElseThrow(() -> missingCard(id));
-        PaymentCard card = findCard(id);
-        if (active && !card.isActive()) {
-            checkActiveCardLimit(owner.getId());
-        }
         if (paymentCardRepository.updateActive(id, active, Instant.now()) == 0) {
             throw missingCard(id);
         }
-        card = findCard(id);
+        PaymentCard card = findCard(id);
 
         return paymentCardMapper.toDto(card);
     }
@@ -122,9 +118,9 @@ public class PaymentCardService {
         return card.getUser().getId();
     }
 
-    private void checkActiveCardLimit(Long userId) {
-        if (paymentCardRepository.countByUser_IdAndActiveTrue(userId) >= MAX_CARDS_PER_USER) {
-            throw new CardLimitExceededException("User cannot have more than " + MAX_CARDS_PER_USER + " active cards");
+    private void checkCardLimit(Long userId) {
+        if (paymentCardRepository.countByUser_Id(userId) >= MAX_CARDS_PER_USER) {
+            throw new CardLimitExceededException("User cannot have more than " + MAX_CARDS_PER_USER + " cards");
         }
     }
 

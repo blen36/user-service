@@ -151,7 +151,7 @@ class ControllerToDatabaseIntegrationTest extends PostgresIntegrationTest {
     }
 
     @Test
-    void enforcesActiveLimitOnCreateAndReactivationAndCascadesOnDelete() throws Exception {
+    void inactiveCardsStillCountTowardsTotalLimitAndDeleteCascades() throws Exception {
         mockMvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON)
                 .content(userJson("limit@example.com", "Owner"))).andExpect(status().isCreated());
         long owner = userRepository.findAll().getFirst().getId();
@@ -169,9 +169,9 @@ class ControllerToDatabaseIntegrationTest extends PostgresIntegrationTest {
         mockMvc.perform(patch(statusUrl).contentType(MediaType.APPLICATION_JSON).content("{\"active\":false}"))
                 .andExpect(status().isOk());
         mockMvc.perform(post(collection).contentType(MediaType.APPLICATION_JSON).content(cardJson("Replacement")))
-                .andExpect(status().isCreated());
-        mockMvc.perform(patch(statusUrl).contentType(MediaType.APPLICATION_JSON).content("{\"active\":true}"))
                 .andExpect(status().isConflict());
+        mockMvc.perform(patch(statusUrl).contentType(MediaType.APPLICATION_JSON).content("{\"active\":true}"))
+                .andExpect(status().isOk());
         mockMvc.perform(delete("/api/users/{id}", owner)).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/cards/{id}", card)).andExpect(status().isNotFound());
         assertThat(paymentCardRepository.count()).isZero();
@@ -210,7 +210,7 @@ class ControllerToDatabaseIntegrationTest extends PostgresIntegrationTest {
             assertThat(List.of(first.get(20, TimeUnit.SECONDS), second.get(20, TimeUnit.SECONDS)))
                     .containsExactlyInAnyOrder(201, 409);
         }
-        assertThat(paymentCardRepository.countByUser_IdAndActiveTrue(owner.getId())).isEqualTo(5);
+        assertThat(paymentCardRepository.countByUser_Id(owner.getId())).isEqualTo(5);
     }
 
     private String userJson(String email, String surname) {

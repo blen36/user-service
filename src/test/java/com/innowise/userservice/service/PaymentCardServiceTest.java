@@ -55,7 +55,7 @@ class PaymentCardServiceTest {
         PaymentCardResponseDto response = response("IVAN IVANOV", true);
 
         when(userRepository.lockById(1L)).thenReturn(Optional.of(user));
-        when(paymentCardRepository.countByUser_IdAndActiveTrue(1L)).thenReturn(0L);
+        when(paymentCardRepository.countByUser_Id(1L)).thenReturn(0L);
         when(paymentCardMapper.toEntity(request)).thenReturn(card);
         when(paymentCardRepository.save(card)).thenReturn(card);
         when(paymentCardMapper.toDto(card)).thenReturn(response);
@@ -71,11 +71,11 @@ class PaymentCardServiceTest {
     void shouldRejectSixthPaymentCard() {
         PaymentCardRequestDto request = request("IVAN IVANOV");
         when(userRepository.lockById(1L)).thenReturn(Optional.of(user()));
-        when(paymentCardRepository.countByUser_IdAndActiveTrue(1L)).thenReturn(5L);
+        when(paymentCardRepository.countByUser_Id(1L)).thenReturn(5L);
 
         assertThatThrownBy(() -> paymentCardService.create(1L, request))
                 .isInstanceOf(CardLimitExceededException.class)
-                .hasMessage("User cannot have more than 5 active cards");
+                .hasMessage("User cannot have more than 5 cards");
 
         verify(paymentCardRepository, never()).save(org.mockito.ArgumentMatchers.any());
     }
@@ -89,7 +89,7 @@ class PaymentCardServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("User with id 999 was not found");
 
-        verify(paymentCardRepository, never()).countByUser_IdAndActiveTrue(999L);
+        verify(paymentCardRepository, never()).countByUser_Id(999L);
     }
 
     @Test

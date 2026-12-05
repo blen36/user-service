@@ -75,6 +75,7 @@ public class SecurityConfig {
 
         return http
                 .authorizeHttpRequests(rules -> rules
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(resource -> resource
