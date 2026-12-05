@@ -49,7 +49,7 @@ jobs:
       # All existing *Test and *Tests classes are discovered by Surefire.
       # Testcontainers starts PostgreSQL; no working DB credentials are needed.
       - name: Testing
-        run: bash ./mvnw -B -ntp verify
+        run: bash ./mvnw -B -ntp verify -Dlogging.level.org.springframework.cache.interceptor=TRACE -Dlogging.level.org.springframework.transaction.interceptor=TRACE
 
       - name: Save test and coverage reports
         if: always()
